@@ -1,0 +1,142 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DB_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Student {
+  annotations           Annotation[]
+  classModel            ClassModel?           @relation(fields: [classModelId], references: [id])
+  classModelId          String?
+  createdAt             DateTime              @default(now())
+  dateOfBirth           DateTime?
+  email                 String?
+  firstName             String?
+  id                    String                @id @default(cuid())
+  lastName              String?
+  parent                Parent?               @relation(fields: [parentId], references: [id])
+  parentId              String?
+  phoneNumber           String?
+  readingTaskProgresses ReadingTaskProgress[]
+  readingTasks          ReadingTask[]
+  updatedAt             DateTime              @updatedAt
+}
+
+model ClassModel {
+  createdAt DateTime  @default(now())
+  id        String    @id @default(cuid())
+  name      String?
+  students  Student[]
+  teacher   Teacher?  @relation(fields: [teacherId], references: [id])
+  teacherId String?
+  updatedAt DateTime  @updatedAt
+}
+
+model Teacher {
+  classes     ClassModel[]
+  courses     Course[]
+  createdAt   DateTime     @default(now())
+  email       String?
+  firstName   String?
+  id          String       @id @default(cuid())
+  lastName    String?
+  phoneNumber String?
+  updatedAt   DateTime     @updatedAt
+}
+
+model Parent {
+  createdAt   DateTime  @default(now())
+  email       String?
+  firstName   String?
+  id          String    @id @default(cuid())
+  lastName    String?
+  phoneNumber String?
+  students    Student[]
+  updatedAt   DateTime  @updatedAt
+}
+
+model Course {
+  createdAt   DateTime  @default(now())
+  description String?
+  endDate     DateTime?
+  id          String    @id @default(cuid())
+  startDate   DateTime?
+  teacher     Teacher?  @relation(fields: [teacherId], references: [id])
+  teacherId   String?
+  title       String?
+  updatedAt   DateTime  @updatedAt
+}
+
+model ReadingTask {
+  book                  Book?                 @relation(fields: [bookId], references: [id])
+  bookId                String?
+  bookContent           BookContent?          @relation(fields: [bookContentId], references: [id])
+  bookContentId         String?
+  createdAt             DateTime              @default(now())
+  description           String?
+  dueDate               DateTime?
+  id                    String                @id @default(cuid())
+  readingTaskProgresses ReadingTaskProgress[]
+  student               Student?              @relation(fields: [studentId], references: [id])
+  studentId             String?
+  title                 String?
+  updatedAt             DateTime              @updatedAt
+}
+
+model Book {
+  annotations   Annotation[]
+  author        String?
+  bookContents  BookContent[]
+  createdAt     DateTime      @default(now())
+  id            String        @id @default(cuid())
+  isbn          String?
+  publishedYear Int?
+  readingTasks  ReadingTask[]
+  title         String?
+  updatedAt     DateTime      @updatedAt
+}
+
+model Annotation {
+  book                  Book?                 @relation(fields: [bookId], references: [id])
+  bookId                String?
+  bookContent           BookContent?          @relation(fields: [bookContentId], references: [id])
+  bookContentId         String?
+  comment               String?
+  createdAt             DateTime              @default(now())
+  id                    String                @id @default(cuid())
+  readingTaskProgresses ReadingTaskProgress[]
+  section               String?
+  student               Student?              @relation(fields: [studentId], references: [id])
+  studentId             String?
+  updatedAt             DateTime              @updatedAt
+}
+
+model BookContent {
+  annotations  Annotation[]
+  book         Book?         @relation(fields: [bookId], references: [id])
+  bookId       String?
+  createdAt    DateTime      @default(now())
+  fileUrl      String?
+  format       String?
+  id           String        @id @default(cuid())
+  readingTasks ReadingTask[]
+  updatedAt    DateTime      @updatedAt
+}
+
+model ReadingTaskProgress {
+  annotation     Annotation?  @relation(fields: [annotationId], references: [id])
+  annotationId   String?
+  completionDate DateTime?
+  createdAt      DateTime     @default(now())
+  id             String       @id @default(cuid())
+  progressNotes  String?
+  readingTask    ReadingTask? @relation(fields: [readingTaskId], references: [id])
+  readingTaskId  String?
+  status         String?
+  student        Student?     @relation(fields: [studentId], references: [id])
+  studentId      String?
+  updatedAt      DateTime     @updatedAt
+}
